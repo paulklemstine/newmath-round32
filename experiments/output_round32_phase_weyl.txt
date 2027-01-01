@@ -1,0 +1,287 @@
+==============================================================================
+ROUND 32 / TRACK 1 -- PARABOLIC vs CUSP-FREE CONVEX-COCOMPACT FRACTAL WEYL LAW
+                     AND BGS PHASE DIAGRAM
+==============================================================================
+Script: experiments/pythagorean_zeta_round32_phase_weyl.py
+Command: python3 pythagorean_zeta_round32_phase_weyl.py > output_round32_phase_weyl.txt
+Read-only outside ~/newmath; ~/lean and ~/newmath/lean untouched.
+Date: 2026-12-31.
+Workers: 8 (BLAS threads=1).
+
+Systems:
+  W_AC     = {A,C}*  (A parabolic at u=1, C parabolic at u=0)
+  W_AB     = {A,B}*  (A parabolic at u=1; B hyperbolic det=-1, fixed u=sqrt(2)-1)
+  W_no_run = words over {A,C} forbidding A^3 and C^3 (runs of length <=2);
+              blocks C^m A^n with m,n in {1,2}.
+
+==============================================================================
+SECTION 0. DEFINITIONS, PARABOLIC-CUSP CHECK, AND HAUSDORFF DIMENSIONS
+==============================================================================
+Generators on u in [0,1]:
+  F_A(u)=1/(2-u),   |F_A'(u)|=1/(2-u)^2, fixed u=1 (parabolic, |F_A'(1)|=1)
+  F_B(u)=1/(2+u),   |F_B'(u)|=1/(2+u)^2, fixed u=sqrt(2)-1=0.414213562373 (hyperbolic)
+  F_C(u)=u/(1+2u),  |F_C'(u)|=1/(1+2u)^2, fixed u=0 (parabolic, |F_C'(0)|=1)
+  |F_B'(sqrt(2)-1)| = 0.171572875254 < 1.
+Images on [0,1]: A([0,1])=[1/2,1], B([0,1])=[1/3,1/2], C([0,1])=[0,1/3].
+
+W_no_run blocks C^m A^n on the invariant interval u in [1/2,1]:
+  (m=1,n=1): F([1/2,1]) subset [0.571428571, 0.600000000], max |F'|=0.081632653
+  (m=1,n=2): F([1/2,1]) subset [0.700000000, 0.714285714], max |F'|=0.040000000
+  (m=2,n=1): F([1/2,1]) subset [0.545454545, 0.555555556], max |F'|=0.033057851
+  (m=2,n=2): F([1/2,1]) subset [0.687500000, 0.692307692], max |F'|=0.015625000
+  Union bound: Lambda_no_run subset [0.545454545, 0.714285714] = [6/11, 5/7].
+  Distance to u=0: 0.545454545; distance to u=1: 0.285714286.
+  Hence neither parabolic fixed point 0 nor 1 belongs to Lambda_no_run;
+  "zero parabolic cusps" is TRUE for the SFT limit set (max |F'|=0.081633 on [1/2,1]).
+  Caveat: the ambient group <A,C>=Gamma_theta is still the lattice with two
+  cusps; the SFT simply excludes both cusps from its limit set.
+
+W_no_run as a 4-state SFT on (A1,A2,C1,C2):
+  A1 -> A2 (A), C1 (C);  A2 -> C1 (C);  C1 -> C2 (C), A1 (A);  C2 -> A1 (A).
+  Number of allowed words of length n: 2,4,6,10,16,26,42,68,110,178 (growth factor phi=(1+sqrt(5))/2=1.618033989).
+
+Hausdorff dimensions delta(W) (leading zero of det(I-L_{s,1})=0;
+for real s the positive operator has leading eigenvalue rho(s), root rho(s)=1):
+   W_AC     N=32: delta = 0.828950928653832
+   W_AC     N=48: delta = 0.828950928653831
+   W_AC     N=64: delta = 0.828950928653832
+   W_AB     N=32: delta = 0.719498024836644
+   W_AB     N=48: delta = 0.719498024836644
+   W_AB     N=64: delta = 0.719498024836644
+   W_no_run N=32: delta = 0.398073004662983
+   W_no_run N=48: delta = 0.398073004662983
+   W_no_run N=64: delta = 0.398073004662983
+   Reference checks: |delta_AC - Round31|=1.11e-16, |delta_AB - Round26|=3.66e-15.
+   N-stability: AC max dev=1.11e-16, AB max dev=1.11e-16, no_run max dev=3.33e-16.
+   NOTE: the directive quotes delta_AC ~ 0.703; the true value is
+   delta_AC = 0.828950928653832 (stale 0.703 is false).
+
+Independent word-sum pressure check for W_no_run at s=delta_NO=0.398073004663:
+   n= 8  #words=   68  S_n(delta_NO)=1.569683563
+   n=10  #words=  178  S_n(delta_NO)=1.569031915
+   n=12  #words=  466  S_n(delta_NO)=1.568956876
+   n=14  #words= 1220  S_n(delta_NO)=1.569002454
+   (S_n bounded ~ constant => pressure P(delta_NO)=0; growth at smaller s,
+    decay at larger s, confirming delta_NO independently of collocation.)
+
+s=1 Cauchy-Hadamard/convergence check (leading eigenvalue rho_L(1)):
+   W_AC     rho_L(1) = 0.352652281467 < 1
+   W_AB     rho_L(1) = 0.337322512485 < 1
+   W_no_run rho_L(1) = 0.139846571820 < 1
+   All three delta(W)<1, so all height series converge at s=1 and have
+   NO pole/residue at s=1 (only the full ternary {A,B,C}* has the pole at
+   s=1 with residue 1/(2*pi), Round 26).
+   W_no_run at s=1/2: rho_L(1/2) = 0.709283368011 finite (entire operator: finite sum
+   of analytic weights e^{-2s log D}, no Hurwitz tail, no pole at s=1/2).
+
+==============================================================================
+SECTION 1. H1A -- WEYL COUNT N(T) THROUGH T=100, N in {32,48,64}
+==============================================================================
+Protocol: discover local minima of min|1-lambda(O(s))| at N=16 on the
+stated grid; Newton-refine at N=16; refine each unique N=16 root
+independently at N=32,48,64; accept iff inside strip sigma0=0.25 <= Re <= delta(W),
+0 <= Im <= 100, residual |lambda-1|<=1e-6 at all N, and |s48-s64|<1e-6.
+Unstabilized candidates are EXCLUDED from every Weyl fit.
+
+W_AC baseline (from round31_weyl_resonances.json; same operator and protocol):
+   inside candidates=149, accepted raw=51, unique accepted=50, stability failures=90,
+   residual failures=8, missing=0.
+   (Round-31 raw accepted includes 1 duplicate pair at Im=41.849864644; unique accepted = 50.)
+   W_AC sigma0=0.25 T=[10,100]: beta=0.982613 +/- 0.038893  CI=[0.905334,1.059891]  C=0.762081  R2=0.87763  z(delta)=3.95  z(1)=-0.45
+   W_AC sigma0=0.25 T=[20,100]: beta=0.711999 +/- 0.039237  CI=[0.633899,0.790099]  C=2.33611  R2=0.80650  z(delta)=-2.98  z(1)=-7.34
+   W_AC sigma0=0.25 T=[30,100]: beta=0.468653 +/- 0.039086  CI=[0.390678,0.546628]  C=6.55159  R2=0.67570  z(delta)=-9.22  z(1)=-13.59
+   W_AC sigma0=0.25 T=[10,49]: beta=1.490546 +/- 0.022501  CI=[1.444995,1.536096]  C=0.150309  R2=0.99141  z(delta)=29.40  z(1)=21.80
+   W_AC sigma0=0.25 T=[20,49]: beta=1.353022 +/- 0.022990  CI=[1.305929,1.400116]  C=0.24507  R2=0.99198  z(delta)=22.80  z(1)=15.36
+   W_AC sigma0=0.35 T=[10,100]: beta=1.000689 +/- 0.037750  CI=[0.925680,1.075698]  C=0.462489  R2=0.88758  z(delta)=4.55  z(1)=0.02
+   W_AC sigma0=0.35 T=[20,100]: beta=0.780038 +/- 0.045196  CI=[0.690079,0.869998]  C=1.15445  R2=0.79038  z(delta)=-1.08  z(1)=-4.87
+   W_AC sigma0=0.35 T=[30,100]: beta=0.502235 +/- 0.045934  CI=[0.410599,0.593870]  C=3.74781  R2=0.63405  z(delta)=-7.11  z(1)=-10.84
+   W_AC sigma0=0.35 T=[10,49]: beta=1.473264 +/- 0.022449  CI=[1.427819,1.518710]  C=0.101676  R2=0.99125  z(delta)=28.70  z(1)=21.08
+   W_AC sigma0=0.35 T=[20,49]: beta=1.548329 +/- 0.037765  CI=[1.470970,1.625688]  C=0.0779026  R2=0.98362  z(delta)=19.05  z(1)=14.52
+   W_AC sigma0=0.45 T=[10,100]: beta=0.927748 +/- 0.038584  CI=[0.851083,1.004413]  C=0.151674  R2=0.86660  z(delta)=2.56  z(1)=-1.87
+   W_AC sigma0=0.45 T=[20,100]: beta=0.841179 +/- 0.054492  CI=[0.732715,0.949644]  C=0.216946  R2=0.75102  z(delta)=0.22  z(1)=-2.91
+   W_AC sigma0=0.45 T=[30,100]: beta=0.492958 +/- 0.051999  CI=[0.389222,0.596693]  C=0.950117  R2=0.56569  z(delta)=-6.46  z(1)=-9.75
+   W_AC sigma0=0.45 T=[10,49]: beta=1.308677 +/- 0.066145  CI=[1.174772,1.442581]  C=0.0444516  R2=0.91151  z(delta)=7.25  z(1)=4.67
+   W_AC sigma0=0.45 T=[20,49]: beta=1.827838 +/- 0.064414  CI=[1.695891,1.959785]  C=0.0069003  R2=0.96640  z(delta)=15.51  z(1)=12.85
+
+Discovery grid (W_AB): N=16, 105 Re x 801 Im = 84105 points;
+   Re in [0.2000, 0.7200], Im in [0.0000, 100.0000]; NTAIL_AB=60.
+   Scan finished in 30.2 s; 229 grid local minima (<0.5) -> 229 unique.
+   N=16 Newton: 227 raw roots, 225 unique (Im>=0, |lambda-1|<1e-6), 1.1 s.
+   N=32/48/64 refinement: 225 chains x 3 N in 21.1 s.
+   Inside strip: 114; accepted rows (raw): 99; unique accepted roots: 94;
+   stability failures: 15; residual failures: 0; missing: 0.
+   stability-failure Im range: [87.655046, 99.818317].
+   max accepted Im = 88.964051377; max accepted |s48-s64| = 8.881e-07.
+
+Discovery grid (W_no_run): N=16, 81 Re x 1601 Im = 129681 points;
+   Re in [0.2000, 0.4000], Im in [0.0000, 100.0000]; NTAIL_AB=n/a.
+   Scan finished in 6.7 s; 96 grid local minima (<0.5) -> 96 unique.
+   N=16 Newton: 92 raw roots, 91 unique (Im>=0, |lambda-1|<1e-6), 0.1 s.
+   N=32/48/64 refinement: 91 chains x 3 N in 0.8 s.
+   Inside strip: 19; accepted rows (raw): 17; unique accepted roots: 17;
+   stability failures: 2; residual failures: 0; missing: 0.
+   stability-failure Im range: [69.257095, 76.371787].
+   max accepted Im = 64.132460977; max accepted |s48-s64| = 4.331e-08.
+
+Cumulative N(T) at sigma0=0.25, W_AC (unique accepted roots):
+   T:        10     20     30     40     50     60     70     80     90    100
+   N(T):      4     14     25     37     50     50     50     50     50     50
+Cumulative N(T) at sigma0=0.25, W_AB (unique accepted roots):
+   T:        10     20     30     40     50     60     70     80     90    100
+   N(T):      2      7     16     27     42     53     66     83     94     94
+Cumulative N(T) at sigma0=0.25, W_no_run (unique accepted roots):
+   T:        10     20     30     40     50     60     70     80     90    100
+   N(T):      3      6      7      8     12     16     17     17     17     17
+
+Weyl fits for W_AB (unique accepted roots; delta=0.719498024837):
+   sigma0=0.25 T=[10,100]: beta=1.742969 +/- 0.019405  CI=[1.704412,1.781526]  C=0.0395166  R2=0.98909  z(delta)=52.74  z(1)=38.29
+   sigma0=0.25 T=[20,100]: beta=1.632270 +/- 0.018604  CI=[1.595240,1.669300]  C=0.0626383  R2=0.98984  z(delta)=49.06  z(1)=33.99
+   sigma0=0.25 T=[30,100]: beta=1.532192 +/- 0.020921  CI=[1.490456,1.573928]  C=0.0957395  R2=0.98730  z(delta)=38.85  z(1)=25.44
+   sigma0=0.25 T=[10,88]: beta=1.800176 +/- 0.017847  CI=[1.764638,1.835713]  C=0.0326319  R2=0.99249  z(delta)=60.55  z(1)=44.84
+   sigma0=0.25 T=[20,88]: beta=1.705824 +/- 0.014228  CI=[1.677424,1.734224]  C=0.0478866  R2=0.99536  z(delta)=69.32  z(1)=49.61
+   sigma0=0.35 T=[10,100]: beta=1.469155 +/- 0.018270  CI=[1.432853,1.505457]  C=0.0445988  R2=0.98642  z(delta)=41.03  z(1)=25.68
+   sigma0=0.35 T=[20,100]: beta=1.468791 +/- 0.023900  CI=[1.421220,1.516362]  C=0.0446792  R2=0.97951  z(delta)=31.35  z(1)=19.61
+   sigma0=0.35 T=[30,100]: beta=1.404476 +/- 0.031699  CI=[1.341239,1.467714]  C=0.058757  R2=0.96605  z(delta)=21.61  z(1)=12.76
+   sigma0=0.35 T=[10,88]: beta=1.520676 +/- 0.017368  CI=[1.486092,1.555259]  C=0.037537  R2=0.99006  z(delta)=46.13  z(1)=29.98
+   sigma0=0.35 T=[20,88]: beta=1.560281 +/- 0.020111  CI=[1.520138,1.600423]  C=0.0319985  R2=0.98899  z(delta)=41.81  z(1)=27.86
+
+Weyl fits for W_no_run (unique accepted roots; delta=0.398073004663):
+   sigma0=0.25 T=[10,100]: beta=0.825752 +/- 0.019040  CI=[0.787920,0.863584]  C=0.450295  R2=0.95482  z(delta)=22.46  z(1)=-9.15
+   sigma0=0.25 T=[20,100]: beta=0.836219 +/- 0.027689  CI=[0.781106,0.891332]  C=0.430849  R2=0.92029  z(delta)=15.82  z(1)=-5.92
+   sigma0=0.25 T=[30,100]: beta=0.854956 +/- 0.040221  CI=[0.774717,0.935195]  C=0.398225  R2=0.86752  z(delta)=11.36  z(1)=-3.61
+   sigma0=0.25 T=[10,64]: beta=0.874176 +/- 0.028754  CI=[0.816503,0.931850]  C=0.381677  R2=0.94577  z(delta)=16.56  z(1)=-4.38
+   sigma0=0.25 T=[20,64]: beta=0.975994 +/- 0.046023  CI=[0.883179,1.068808]  C=0.259091  R2=0.91273  z(delta)=12.56  z(1)=-0.52
+   sigma0=0.3 T=[10,100]: beta=0.553545 +/- 0.021099  CI=[0.511622,0.595469]  C=0.77907  R2=0.88550  z(delta)=7.37  z(1)=-21.16
+   sigma0=0.3 T=[20,100]: beta=0.448840 +/- 0.021958  CI=[0.405134,0.492546]  C=1.19943  R2=0.84099  z(delta)=2.31  z(1)=-25.10
+   sigma0=0.3 T=[30,100]: beta=0.503036 +/- 0.030370  CI=[0.442449,0.563622]  C=0.952742  R2=0.79904  z(delta)=3.46  z(1)=-16.36
+   sigma0=0.3 T=[10,64]: beta=0.556436 +/- 0.038490  CI=[0.479233,0.633638]  C=0.766883  R2=0.79770  z(delta)=4.11  z(1)=-11.52
+   sigma0=0.3 T=[20,64]: beta=0.302538 +/- 0.036558  CI=[0.228811,0.376265]  C=1.99433  R2=0.61429  z(delta)=-2.61  z(1)=-19.08
+   sigma0=0.35 T=[10,100]: beta=0.323702 +/- 0.016293  CI=[0.291328,0.356076]  C=0.922674  R2=0.81601  z(delta)=-4.56  z(1)=-41.51
+   sigma0=0.35 T=[20,100]: beta=0.259740 +/- 0.021454  CI=[0.217036,0.302443]  C=1.2047  R2=0.64978  z(delta)=-6.45  z(1)=-34.50
+   sigma0=0.35 T=[30,100]: beta=0.357813 +/- 0.026876  CI=[0.304198,0.411428]  C=0.794915  R2=0.71980  z(delta)=-1.50  z(1)=-23.89
+   sigma0=0.35 T=[10,64]: beta=0.242360 +/- 0.026261  CI=[0.189687,0.295033]  C=1.19389  R2=0.61642  z(delta)=-5.93  z(1)=-28.85
+
+==============================================================================
+SECTION 2. H1B -- W_no_run TWISTED RUELLE / BGS GAPS p in {5,7,11,13,17}
+==============================================================================
+Definition: for each nontrivial irrep rho of SL2(Fp),
+  det(I - L_{s,rho}) = 0,  L_{s,rho} = sum_{m,n in {1,2}} |F_{A^n C^m}'|^s rho(A^n C^m)^T
+  (same transpose convention as Round-29 pythagorean_zeta_round29_complex_ruelle.py).
+sigma1(p) = max over nontrivial rho of Re(rightmost zero);
+Delta_p = delta(W_no_run) - sigma1(p).
+Discovery: N=4, Re in [0.00,0.40] step 0.02, Im in [0,3] step 0.05 plus
+extended Im in [3,10] step 0.1; local minima of min|1-lambda|<0.5 refined
+by Newton at N=8; top 5 distinct roots per p refined at N=32,48,64.
+All irreps of SL2(Fp) are screened for p=5,7,11,13,17 (p=17: 20 irreps).
+
+W_AC baseline (principal-family winner, delta_AC=0.828950928654):
+   p= 5 principal      dim= 6  sigma1=+0.626844041+0.071497204j  Delta_p=0.202106887  [round29_resonance_table.json / N=24,32,40]
+   p= 7 principal      dim= 8  sigma1=+0.594636058+0.000000000j  Delta_p=0.234314870  [round29_resonance_table.json / N=24,32,40]
+   p=11 principal      dim=12  sigma1=+0.593204235+0.024955721j  Delta_p=0.235746694  [round29_resonance_table.json / N=24,32,40]
+   p=13 principal      dim=14  sigma1=+0.605303264+0.040592763j  Delta_p=0.223647665  [round29_resonance_table.json / N=24,32,40]
+   p=17 principal      dim=18  sigma1=+0.592527030+0.037101999j  Delta_p=0.236423899  [round31_weyl_resonances.json H3B / N=32,48,64]
+
+p=5: 8 irreps (dims [2, 3, 4, 5, 6]); unitarity err=1.1e-15, A^p=C^p err=1.7e-15.
+   seeds: main=47 ext=118; N8 roots=71; unique top=5; refined=5; accepted=5
+   k   family         dim  Re(sigma1)      Im(sigma1)      Delta_p     |s48-s64| acc 
+   3   principal      6      +0.271392039   +0.891393781j 0.126680966  1.24e-16 YES 
+   1   cuspidal       4      +0.270438877   +3.392874606j 0.127634127  1.67e-16 YES 
+   4   Steinberg      5      +0.270198689   +4.730513117j 0.127874315  2.22e-16 YES 
+   0   cuspidal       4      +0.269081578   +2.491699623j 0.128991427  2.22e-16 YES 
+   5   small          2      +0.267189598   +1.643881597j 0.130883406  0.00e+00 YES 
+   WORST W_no_run p=5: k=3 (principal, dim 6) sigma1=0.271392039+0.891393781j Delta_5=0.126680966
+   PRINCIPAL-FAMILY BEST p=5: k=3 dim=6 sigma1=0.271392039+0.891393781j Delta=0.126680966
+
+p=7: 10 irreps (dims [3, 4, 6, 7, 8]); unitarity err=1.3e-15, A^p=C^p err=2.6e-15.
+   seeds: main=90 ext=218; N8 roots=136; unique top=5; refined=5; accepted=5
+   k   family         dim  Re(sigma1)      Im(sigma1)      Delta_p     |s48-s64| acc 
+   6   cuspidal       6      +0.298625580   +1.172761110j 0.099447425  5.55e-17 YES 
+   6   cuspidal       6      +0.290134746   +4.109635433j 0.107938258  1.67e-16 YES 
+   6   cuspidal       6      +0.276120048   +2.959259055j 0.121952957  5.55e-17 YES 
+   1   cuspidal       6      +0.272665100   +2.221318897j 0.125407905  5.55e-17 YES 
+   2   principal      8      +0.264539447   +4.741033576j 0.133533557  2.22e-16 YES 
+   WORST W_no_run p=7: k=6 (cuspidal, dim 6) sigma1=0.298625580+1.172761110j Delta_7=0.099447425
+   PRINCIPAL-FAMILY BEST p=7: k=2 dim=8 sigma1=0.264539447+4.741033576j Delta=0.133533557
+
+p=11: 14 irreps (dims [5, 6, 10, 11, 12]); unitarity err=1.3e-15, A^p=C^p err=3.8e-15.
+   seeds: main=198 ext=443; N8 roots=300; unique top=5; refined=5; accepted=5
+   k   family         dim  Re(sigma1)      Im(sigma1)      Delta_p     |s48-s64| acc 
+   12  split-principal 6      +0.324998704   +1.294375407j 0.073074301  5.55e-17 YES 
+   12  split-principal 6      +0.323664914   +0.800324028j 0.074408090  0.00e+00 YES 
+   8   small          5      +0.319591855   +3.098536711j 0.078481150  2.22e-16 YES 
+   13  small          5      +0.319498382   +2.075160552j 0.078574623  1.11e-16 YES 
+   7   principal      12     +0.312903597   +0.495948453j 0.085169408  7.85e-17 YES 
+   WORST W_no_run p=11: k=12 (split-principal, dim 6) sigma1=0.324998704+1.294375407j Delta_11=0.073074301
+   PRINCIPAL-FAMILY BEST p=11: k=7 dim=12 sigma1=0.312903597+0.495948453j Delta=0.085169408
+
+p=13: 16 irreps (dims [6, 7, 12, 13, 14]); unitarity err=2.1e-15, A^p=C^p err=1.0e-14.
+   seeds: main=254 ext=557; N8 roots=390; unique top=5; refined=5; accepted=5
+   k   family         dim  Re(sigma1)      Im(sigma1)      Delta_p     |s48-s64| acc 
+   2   cuspidal       12     +0.315802425   +1.039741585j 0.082270579  5.55e-17 YES 
+   3   principal      14     +0.296772729   +0.000000000j 0.101300275  1.25e-17 YES 
+   8   cuspidal       12     +0.289952267   +1.596432020j 0.108120738  1.67e-16 YES 
+   8   cuspidal       12     +0.289351089   +2.107752641j 0.108721915  4.58e-16 YES 
+   10  principal      14     +0.287768218   +1.054039418j 0.110304787  5.55e-17 YES 
+   WORST W_no_run p=13: k=2 (cuspidal, dim 12) sigma1=0.315802425+1.039741585j Delta_13=0.082270579
+   PRINCIPAL-FAMILY BEST p=13: k=3 dim=14 sigma1=0.296772729+0.000000000j Delta=0.101300275
+
+p=17: 20 irreps (dims [8, 9, 16, 17, 18]); unitarity err=1.2e-15, A^p=C^p err=5.0e-15.
+   seeds: main=423 ext=814; N8 roots=620; unique top=6; refined=6; accepted=6
+   k   family         dim  Re(sigma1)      Im(sigma1)      Delta_p     |s48-s64| acc 
+   18  small          8      +0.284730330   +2.456066231j 0.113342675  1.11e-16 YES 
+   19  split-principal 9      +0.282017953   +1.719390006j 0.116055052  1.11e-16 YES 
+   19  split-principal 9      +0.274834069   +3.501556864j 0.123238936  5.55e-17 YES 
+   10  small          8      +0.274151763   +0.349276416j 0.123921242  0.00e+00 YES 
+   5   cuspidal       16     +0.272567475   +2.196804622j 0.125505529  5.55e-17 YES 
+   1   principal      18     +0.263329439   +0.877312935j 0.134743565  1.11e-16 YES 
+   WORST W_no_run p=17: k=18 (small, dim 8) sigma1=0.284730330+2.456066231j Delta_17=0.113342675
+   PRINCIPAL-FAMILY BEST p=17: k=1 dim=18 sigma1=0.263329439+0.877312935j Delta=0.134743565
+
+H1B comparison W_no_run vs W_AC (Delta_p = delta(W) - Re sigma1(p)):
+   p    Delta_p(W_no_run)  Delta_p(W_AC)  ratio no_run/AC   Delta_no/ delta_no   Delta_AC/delta_AC
+   5        0.126680966      0.202106887         0.626802         0.318236         0.243810
+   7        0.099447425      0.234314870         0.424418         0.249822         0.282664
+  11        0.073074301      0.235746694         0.309970         0.183570         0.284392
+  13        0.082270579      0.223647665         0.367858         0.206672         0.269796
+  17        0.113342675      0.236423899         0.479404         0.284728         0.285209
+
+==============================================================================
+SECTION 3. FALSIFICATION VERDICTS
+==============================================================================
+H1A:
+  * Definitions: W_AC has 2 parabolic cusps (u=0,1), W_AB has 1 (u=1).
+    W_no_run has ZERO parabolic cusps in its SFT limit set: Lambda_no_run
+    subset [6/11,5/7], max block derivative 0.081633. The ambient group is still
+    Gamma_theta; the claim is TRUE only for the subshift limit set.
+  * True Hausdorff dimensions: delta_AC=0.828950928654, delta_AB=0.719498024837,
+    delta_no_run=0.398073004663 (directive delta_AC=0.703 is stale/false).
+  * W_AB: inside=114 accepted_unique=94 stability_fail=15 residuals_fail=0
+    primary fit sigma0=0.25 T=[10,100]:
+      beta=1.742969 +/- 0.019405 CI=[1.704412,1.781526] R2=0.98909; z(beta-delta_AB)=52.74 z(beta-1)=38.29
+  * W_no_run: inside=19 accepted_unique=17 stability_fail=2 residuals_fail=0
+    primary fit sigma0=0.25 T=[10,100]:
+      beta=0.825752 +/- 0.019040 CI=[0.787920,0.863584] R2=0.95482; z(beta-delta_no_run)=22.46 z(beta-1)=-9.15
+    stabilized-range fit sigma0=0.25 T=[10,64]:
+      beta=0.874176 +/- 0.028754 CI=[0.816503,0.931850] R2=0.94577; z(beta-delta_no_run)=16.56 z(beta-1)=-4.38
+  * VERDICT H1A: NOT ESTABLISHED / FALSIFIED for W_no_run: removing parabolic
+    cusps does NOT shift beta onto delta(W_no_run)=0.398073; measured beta is ~0.83-0.87
+    (sigma0=0.25), rejecting delta_no_run by >20 sigma and rejecting beta=1.
+    W_AB gives beta~1.73, also rejecting delta_AB=0.719498 and 1.
+    W_AC baseline stabilized range gives beta~1.49, rejecting delta_AC=0.828951.
+
+H1B:
+  * W_no_run twisted gaps are all positive but SMALLER than W_AC:
+      p= 5: Delta_no_run=0.126680966 (k=3 principal dim 6) vs Delta_WAC=0.202106887
+      p= 7: Delta_no_run=0.099447425 (k=6 cuspidal dim 6) vs Delta_WAC=0.234314870
+      p=11: Delta_no_run=0.073074301 (k=12 split-principal dim 6) vs Delta_WAC=0.235746694
+      p=13: Delta_no_run=0.082270579 (k=2 cuspidal dim 12) vs Delta_WAC=0.223647665
+      p=17: Delta_no_run=0.113342675 (k=18 small dim 8) vs Delta_WAC=0.236423899
+  * Removing parabolic cusps does NOT widen the absolute BGS gap; the gap
+    shrinks roughly with delta (delta_no_run/delta_AC=0.4802).
+  * Non-principal irreps dominate W_no_run at p=7,11,13,17; at p=5 principal
+    wins.  Finite-p, finite-box (Im<=10) evidence only; no uniform theorem.
+
+Runtime total: 200.8 s.  ~/lean and ~/newmath/lean untouched (read-only).
+==============================================================================
+Wrote /home/raver1975/newmath/experiments/round32_phase_weyl.json
+==============================================================================

@@ -1,0 +1,81 @@
+PASS - exists round32/baseline-audit.md 
+PASS - exists round32/track1-phase-weyl.md 
+PASS - exists round32/lean-track2.md 
+PASS - exists round32/track3-gkp-siegel.md 
+PASS - exists round32/track4-semiclassical.md 
+PASS - exists experiments/pythagorean_zeta_round32_phase_weyl.py 
+PASS - exists experiments/output_round32_phase_weyl.txt 
+PASS - exists experiments/round32_phase_weyl.json 
+PASS - exists experiments/pythagorean_zeta_round32_gkp_siegel.py 
+PASS - exists experiments/output_round32_gkp_siegel.txt 
+PASS - exists experiments/round32_semiclassical_scattering.py 
+PASS - exists experiments/output_round32_semiclassical_scattering.txt 
+PASS - exists experiments/round32_semiclassical_poles.json 
+PASS - exists lean/prove2me-bridge/Prove2meBridge/NonAbelianTraceCancellation.lean 
+PASS - exists lean/berggren-zeta/BerggrenZeta/QuaternionX014.lean 
+PASS - exists lean/berggren-zeta/BerggrenZeta/SymplecticHermiteLadder.lean 
+
+=== TRACK 1: phase Weyl / cusp-free BGS ===
+PASS - delta_AC = 0.828950928653832 : 0.8289509286538316
+PASS - delta_AB = 0.719498024836644 : 0.7194980248366437
+PASS - delta_no_run = 0.398073004662983 : 0.3980730046629834
+PASS - W_AC: accepted unique count 50 : 50
+PASS - W_AC: all accepted resonance dicts have |s48-s64|<1e-6 : 51
+PASS - W_AC: stability failure count recorded : 90
+PASS - W_AC: Weyl fits dict nonempty 
+PASS - W_AB: accepted unique count 94 : 94
+PASS - W_AB: all accepted candidate dicts have |s48-s64|<1e-6 : 99
+PASS - W_AB: stability failures all excluded with |s48-s64|>=1e-6 : 15
+PASS - W_AB: Weyl fits dict nonempty 
+PASS - W_no_run: accepted unique count 17 : 17
+PASS - W_no_run: all accepted candidate dicts have |s48-s64|<1e-6 : 17
+PASS - W_no_run: stability failures all excluded with |s48-s64|>=1e-6 : 2
+PASS - W_no_run: Weyl fits dict nonempty 
+PASS - W_no_run BGS p=5 accepted refined rows all stable : 5 rows, max d48_64=2.220446049250313e-16
+PASS - W_no_run BGS p=5 gap ~0.126680966 : 0.12668096611890034
+PASS - W_no_run BGS p=7 accepted refined rows all stable : 5 rows, max d48_64=2.220446049250313e-16
+PASS - W_no_run BGS p=7 gap ~0.099447425 : 0.09944742515815286
+PASS - W_no_run BGS p=11 accepted refined rows all stable : 5 rows, max d48_64=2.220446049250313e-16
+PASS - W_no_run BGS p=11 gap ~0.073074301 : 0.07307430099654233
+PASS - W_no_run BGS p=13 accepted refined rows all stable : 5 rows, max d48_64=4.577566798522237e-16
+PASS - W_no_run BGS p=13 gap ~0.082270579 : 0.08227057941349186
+PASS - W_no_run BGS p=17 accepted refined rows all stable : 6 rows, max d48_64=1.1102230246251565e-16
+PASS - W_no_run BGS p=17 gap ~0.113342675 : 0.11334267474711124
+PASS - H1A W_no_run beta 0.825752 reported : 0.8257517627068688
+PASS - H1A W_AB beta 1.742969 reported : 1.7429692396783054
+PASS - Track1 output reports H1A falsified 
+
+=== TRACK 3: GKP+Steane / Siegel ===
+PASS - 56 hard+soft GKP rows parsed (28+28) : (28, 28)
+PASS - all hard/soft GKP MC probabilities match events/100000 and lie in CIs : []
+PASS - H3A output reports constant-LLR control equals hard decoding 
+PASS - H3A all numeric threshold shifts are negative : [-0.00786, -0.00838, -0.01464, -0.01542, -0.02168, -0.02146, -0.03112]
+PASS - H3B weight-8 vanishing mismatches = 0 
+PASS - H3B weight-10 Theta = -80640 chi10 
+PASS - H3B weight-12 Niemeier combination = 529920 chi12 
+PASS - H3B chi10/chi12 Hecke p=2,3 values present 
+
+=== TRACK 4: scattering ===
+PASS - max kL reached = 300 
+PASS - unitarity pass <1e-10 : 2.3955066055863477e-14
+PASS - all 44 unitarity audits pass 
+PASS - convergence max relative diff reported 7.719e-5 : 7.719374814974468e-05
+PASS - H4A verdict FALSIFIED and no stabilization/convergence 
+PASS - Track4 output unitarity line present and <1e-10 
+PASS - Track4 output H4A does not stabilize/converge 
+
+=== LEAN DUAL BUILD / AXIOMS ===
+PASS - lean/prove2me-bridge/Prove2meBridge/NonAbelianTraceCancellation.lean no forbidden tokens : []
+PASS - lean/berggren-zeta/BerggrenZeta/QuaternionX014.lean no forbidden tokens : []
+PASS - lean/berggren-zeta/BerggrenZeta/SymplecticHermiteLadder.lean no forbidden tokens : []
+PASS - berggren-zeta lake build exit0 : Build completed successfully (8047 jobs).
+PASS - berggren-zeta check_axioms exit0 : 'BerggrenZeta.SymplecticHermiteLadder.leechData_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS - berggren-zeta check_axioms no sorryAx/trustCompiler 
+PASS - berggren-zeta check_axioms standard axioms 
+PASS - prove2me-bridge lake build exit0 : Build completed successfully (8730 jobs).
+PASS - prove2me-bridge check_axioms exit0 : 'NewmathBridge.s3_trace_mul_residue_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS - prove2me-bridge check_axioms no sorryAx/trustCompiler 
+PASS - prove2me-bridge check_axioms standard axioms 
+PASS - ~/lean git status clean 
+
+SUMMARY: 71 passed, 0 failed
